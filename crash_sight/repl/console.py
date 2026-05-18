@@ -23,7 +23,7 @@ BG_RED: str = "\033[41m"
 BG_GREEN: str = "\033[42m"
 
 
-def _build_banner() -> str:
+def _build_banner(eof_shortcut: str = "Ctrl+D") -> str:
     """
     Build an informative and aesthetic CLI banner for the post-mortem REPL.
 
@@ -53,7 +53,7 @@ def _build_banner() -> str:
         f"{RED}{BOLD}⚠️  WARNING:{RESET} {WHITE}This session has full access to the crash state.{RESET}\n"
         f"{WHITE}   Modifying variables may affect subsequent debugging.{RESET}\n"
         f"\n"
-        f"{YELLOW}{BOLD}🚪 To exit, type:{RESET} {CYAN}exit(){RESET} {DIM}or press Ctrl+D{RESET}\n"
+        f"{YELLOW}{BOLD}🚪 To exit, type:{RESET} {CYAN}exit(){RESET} {DIM}or press {eof_shortcut}{RESET}\n"
         f"\n"
         f"{RED}{BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RESET}\n"
         f"\n"
@@ -100,7 +100,7 @@ def launch_interactive_shell(merged_context: Dict[str, Any]) -> None:
 
     Args:
         merged_context: Dictionary combining masked_locals and masked_globals
-                       from the crash frame for injection into the REPL.
+                        from the crash frame for injection into the REPL.
 
     Returns:
         None. The function blocks until the user exits the REPL.
@@ -109,8 +109,11 @@ def launch_interactive_shell(merged_context: Dict[str, Any]) -> None:
         >>> launch_interactive_shell({"x": 10, "y": 0, "result": None})
         # Opens an interactive console where x, y, and result are accessible.
     """
+    # Determine OS-specific EOF shortcut
+    eof_shortcut: str = "Ctrl + Z then Enter" if sys.platform.startswith("win") else "Ctrl + D"
+
     # Build the banner
-    banner: str = _build_banner()
+    banner: str = _build_banner(eof_shortcut)
 
     # Create the interactive console with merged context
     console: code.InteractiveConsole = code.InteractiveConsole(

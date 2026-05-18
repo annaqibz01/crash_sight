@@ -38,7 +38,7 @@ def read_readme() -> str:
 setup(
     # ── Package Identity ──────────────────────────────────────────────
     name="crash_sight",
-    version="1.0.0",
+    version="1.1.0",
     description=(
         "A zero-dependency debugging engine for Python that intercepts "
         "unhandled exceptions, extracts post-mortem state, masks sensitive "
